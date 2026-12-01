@@ -24,7 +24,7 @@ def main() -> None:
     sys.path.insert(0, str(ROOT))
     module = importlib.import_module(f"src.day{args.day:02d}")
     suffix = "_test" if args.test else ""
-    data = (ROOT / "input" / f"day{args.day:02d}{suffix}.txt").read_text()
+    data = (ROOT / "input" / f"day{args.day:02d}{suffix}.txt").read_text().splitlines()
     start = time.perf_counter_ns()
     result = getattr(module, f"part{args.part}")(data)
     elapsed = time.perf_counter_ns() - start

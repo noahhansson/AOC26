@@ -11,7 +11,7 @@ def part2(data: str) -> int:
 
 def solve(data: str, p2: bool = False) -> int:
     seen: dict[int, int] = defaultdict(int)
-    for row in data.splitlines():
+    for row in data:
         print(row)
         seen[int(row)] += 1
 
