@@ -1,5 +1,6 @@
 from collections import Counter
 
+
 def part1(data: str) -> int:
     sequence = "roygbv"
     current_pos = 0
