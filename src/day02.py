@@ -19,7 +19,9 @@ def part2(data: str) -> int:
     position = 0
     distance = 0
     while c:
-        step, p = max(((sequence.index(p) - position - 1) % len(sequence) + 1, p) for p in c)
+        step, p = max(
+            ((sequence.index(p) - position - 1) % len(sequence) + 1, p) for p in c
+        )
         distance += step + len(sequence) * (c.pop(p) - 1)
         position = sequence.index(p)
     return distance
