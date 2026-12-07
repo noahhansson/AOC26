@@ -6,22 +6,22 @@ class Point:
         self.x = x
         self.y = y
 
-    def __add__(self, other: 'Point') -> 'Point':
+    def __add__(self, other: "Point") -> "Point":
         return Point(self.x + other.x, self.y + other.y)
 
-    def __sub__(self, other: 'Point') -> 'Point':
+    def __sub__(self, other: "Point") -> "Point":
         return Point(self.x - other.x, self.y - other.y)
 
-    def __floordiv__(self, value: int) -> 'Point':
+    def __floordiv__(self, value: int) -> "Point":
         return Point(self.x // value, self.y // value)
 
-    def __mul__(self, value: int) -> 'Point':
+    def __mul__(self, value: int) -> "Point":
         return Point(self.x * value, self.y * value)
 
     def __repr__(self):
         return f"P({self.x},{self.y})"
 
-    def rotate(self, deg: int) -> 'Point':
+    def rotate(self, deg: int) -> "Point":
         deg = deg % 360
         if deg == 0:
             return self
