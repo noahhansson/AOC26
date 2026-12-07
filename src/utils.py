@@ -1,0 +1,33 @@
+class Point:
+    x: int
+    y: int
+
+    def __init__(self, x: int, y: int):
+        self.x = x
+        self.y = y
+
+    def __add__(self, other: "Point") -> "Point":
+        return Point(self.x + other.x, self.y + other.y)
+
+    def __sub__(self, other: "Point") -> "Point":
+        return Point(self.x - other.x, self.y - other.y)
+
+    def __floordiv__(self, value: int) -> "Point":
+        return Point(self.x // value, self.y // value)
+
+    def __mul__(self, value: int) -> "Point":
+        return Point(self.x * value, self.y * value)
+
+    def __repr__(self):
+        return f"P({self.x},{self.y})"
+
+    def rotate(self, deg: int) -> "Point":
+        deg = deg % 360
+        if deg == 0:
+            return self
+        elif deg == 90:
+            return Point(-self.y, self.x)
+        elif deg == 180:
+            return Point(-self.x, -self.y)
+        elif deg == 270:
+            return Point(self.y, -self.x)
