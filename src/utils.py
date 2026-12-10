@@ -31,3 +31,13 @@ class Point:
             return Point(-self.x, -self.y)
         elif deg == 270:
             return Point(self.y, -self.x)
+
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Point):
+            return (self.x == other.x) and (self.y == other.y)
+        elif isinstance(other, tuple):
+            return (len(other) == 2) and (self.x == other[0]) and (self.y == other[1])
+        return False
+
+    def __hash__(self):
+        return hash((self.x, self.y))
