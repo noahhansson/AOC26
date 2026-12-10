@@ -6,10 +6,18 @@ class Point:
         self.x = x
         self.y = y
 
-    def __add__(self, other: "Point") -> "Point":
+    def __add__(self, other: "Point" | tuple[int, int]) -> "Point":
+        if isinstance(other, tuple):
+            if len(other) != 2:
+                raise RuntimeError("Tuple length mismatch")
+            other = Point(*other)
         return Point(self.x + other.x, self.y + other.y)
 
-    def __sub__(self, other: "Point") -> "Point":
+    def __sub__(self, other: "Point"| tuple[int, int]) -> "Point":
+        if isinstance(other, tuple):
+            if len(other) != 2:
+                raise RuntimeError("Tuple length mismatch")
+            other = Point(*other)
         return Point(self.x - other.x, self.y - other.y)
 
     def __floordiv__(self, value: int) -> "Point":
@@ -41,3 +49,6 @@ class Point:
 
     def __hash__(self):
         return hash((self.x, self.y))
+
+    def __lt__(self, other: "Point") -> bool:
+        return self.x < other.x
