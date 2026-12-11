@@ -1,5 +1,6 @@
 import re
 
+
 def part1(data: list[str]) -> int:
     instructions = parse_data(data)
     acc = 2026
@@ -14,6 +15,7 @@ def part2(data: list[str]) -> int:
     for i in instructions[::-1]:
         acc = apply_instruction_p2(acc, i)
     return sum(hi - lo + 1 for lo, hi in acc)
+
 
 def parse_data(data: list[str]) -> list[tuple[int, int, tuple[str, int] | None]]:
     instructions = []
@@ -37,8 +39,11 @@ def parse_data(data: list[str]) -> list[tuple[int, int, tuple[str, int] | None]]
 
     return instructions
 
-def apply_instruction(x: int, instruction: tuple[int, int, tuple[str, int] | None]) -> int:
-    if (cond := instruction[2]):
+
+def apply_instruction(
+    x: int, instruction: tuple[int, int, tuple[str, int] | None]
+) -> int:
+    if cond := instruction[2]:
         if cond[0] == ">":
             if x <= cond[1]:
                 return x
@@ -49,13 +54,16 @@ def apply_instruction(x: int, instruction: tuple[int, int, tuple[str, int] | Non
     x += instruction[1]
     return x
 
-def apply_instruction_p2(x: list[tuple[int, int]], instruction: tuple[int, int, tuple[str, int] | None]) -> list[tuple[int, int]]:
+
+def apply_instruction_p2(
+    x: list[tuple[int, int]], instruction: tuple[int, int, tuple[str, int] | None]
+) -> list[tuple[int, int]]:
     out = []
     for r in x:
         r_t = (r[0] - instruction[1], r[1] - instruction[1])
         if instruction[0] == -1:
             r_t = (-r_t[1], -r_t[0])
-        if (cond := instruction[2]):
+        if cond := instruction[2]:
             if cond[0] == ">":
                 out.append((max(r_t[0], cond[1] + 1), r_t[1]))
                 out.append(((r[0], min(r[1], cond[1]))))
@@ -65,6 +73,7 @@ def apply_instruction_p2(x: list[tuple[int, int]], instruction: tuple[int, int, 
         else:
             out.append(r_t)
     return merge(out)
+
 
 def merge(ranges: list[tuple[int, int]]) -> list[tuple[int, int]]:
     merged: list[tuple[int, int]] = []

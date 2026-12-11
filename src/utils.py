@@ -13,7 +13,7 @@ class Point:
             other = Point(*other)
         return Point(self.x + other.x, self.y + other.y)
 
-    def __sub__(self, other: "Point"| tuple[int, int]) -> "Point":
+    def __sub__(self, other: "Point" | tuple[int, int]) -> "Point":
         if isinstance(other, tuple):
             if len(other) != 2:
                 raise RuntimeError("Tuple length mismatch")

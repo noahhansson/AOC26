@@ -1,13 +1,20 @@
 import math
 
+
 def part1(data: list[str]) -> str:
     seed, start, length = parse_data(data)
-    return "".join([seed_idx(idx, seed) for idx in range(start - 1, start - 1 + length)])
+    return "".join(
+        [seed_idx(idx, seed) for idx in range(start - 1, start - 1 + length)]
+    )
+
 
 def part2(data: list[str]) -> str:
     seed, start, length = parse_data(data)
     start += 100000000000000
-    return "".join([seed_idx(idx, seed) for idx in range(start - 1, start - 1 + length)])
+    return "".join(
+        [seed_idx(idx, seed) for idx in range(start - 1, start - 1 + length)]
+    )
+
 
 def seed_idx(i: int, seed: str) -> str:
     if i < len(seed):
@@ -15,10 +22,10 @@ def seed_idx(i: int, seed: str) -> str:
 
     # Step that appended this index:
     # Use formula sum(1..N) = N(N+1)/s
-    # Then solve quadratic formula 
+    # Then solve quadratic formula
     p = 1
     q = -2 * (i - len(seed))
-    n = math.floor(-p/2 + math.sqrt((p/2)**2 - q)) + 1
+    n = math.floor(-p / 2 + math.sqrt((p / 2) ** 2 - q)) + 1
 
     # String length at previous step
     len_prev = len(seed) + n * (n - 1) // 2
