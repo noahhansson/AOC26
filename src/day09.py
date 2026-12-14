@@ -1,34 +1,36 @@
 from src.utils import Point
+from copy import copy
 import sys
+from typing import Iterable
 
 sys.setrecursionlimit(5000)
 
 
 def part1(data: list[str]) -> int:
     traces = parse_data(data)
-    traces = fill(traces)
+    traces = fill(traces, start=traces.keys())
     return score_traces(traces)
 
 
 def part2(data: list[str]) -> int:
     traces = parse_data(data)
     # Initially solve all traces with only one option
-    traces = fill(traces)
+    traces = fill(traces, start=traces.keys())
     traces = try_fill(traces)
-    print_traces(traces)
     return score_traces(traces)
 
 
-def fill(traces: dict[Point, str]) -> dict[Point, str]:
-    queue = set([p for p, c in traces.items() if c == "."])
+def fill(traces: dict[Point, str], start: Iterable[Point]) -> dict[Point, str]:
+    queue = set([p for p in start if traces.get(p, "#") == "."])
+    traces_next = copy(traces)
     while queue:
         p = queue.pop()
-        if len(p_val := possible_values(p, traces)) == 1:
-            traces[p] = p_val[0]
+        if len(p_val := possible_values(p, traces_next)) == 1:
+            traces_next[p] = p_val[0]
             for n in get_neighbours(p):
-                if (traces.get(n, "#") == ".") and (n not in queue):
+                if (traces_next.get(n, "#") == ".") and (n not in queue):
                     queue.add(n)
-    return traces
+    return traces_next
 
 
 def parse_data(data: list[str]) -> dict[Point, str]:
@@ -157,24 +159,26 @@ def score_traces(traces: dict[Point, str]) -> int:
 
 
 def try_fill(traces: dict[Point, str]) -> dict[Point, str]:
-    empty = sorted(
-        [p for p, c in traces.items() if c == "."],
-        key=lambda p: len(possible_values(p, traces)),
-        reverse=False,
-    )
-    if not empty:
+    n_empty = sum(1 if c == "." else 0 for c in traces.values())
+    if n_empty == 0:
         return traces
 
-    if not possible_values(empty[0], traces, allow_loop=(len(empty)==1)):
+    candidates = [p for p, c in traces.items() if c == "."]
+    p_next = min(candidates, key=lambda p: len(possible_values(p, traces)))
+
+    possible = possible_values(p_next, traces, allow_loop=(n_empty==1))
+
+    if not possible:
         return {}
 
-    p = empty[0]
-    for v in possible_values(p, traces, allow_loop=(len(empty)==1)):
-        traces_next = {k: v for k, v in traces.items()}
+
+    p = p_next
+    for v in possible:
+        traces_next = copy(traces)
         traces_next[p] = v
+        traces_next = fill(traces_next, start=get_neighbours(p_next))
         if x := try_fill(traces_next):
             return x
-
     return {}
 
 def find_circuit(p: Point, traces: dict[Point, str]) -> set[Point]:
@@ -204,18 +208,3 @@ def find_circuit(p: Point, traces: dict[Point, str]) -> set[Point]:
             if ((n := curr + (0, 1)) not in seen):
                 queue.append(n)
     return seen
-
-
-
-def print_traces(traces: dict[Point, str]) -> None:
-    xmax = max(p.x for p in traces.keys())
-    ymax = max(p.y for p in traces.keys())
-
-    print(
-        "\n".join(
-            [
-                "".join([traces.get(Point(x, y), "") for x in range(0, xmax + 1)])
-                for y in range(0, ymax + 1)
-            ]
-        )
-    )
