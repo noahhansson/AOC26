@@ -1,7 +1,7 @@
 from src.utils import Point
 import sys
 
-sys.setrecursionlimit(1500)
+sys.setrecursionlimit(5000)
 
 
 def part1(data: list[str]) -> int:
@@ -44,16 +44,19 @@ def get_neighbours(p: Point) -> tuple[Point, Point, Point, Point]:
     return (p + Point(1, 0), p + Point(0, -1), p + Point(-1, 0), p + Point(0, 1))
 
 
-def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
+def possible_values(p: Point, traces: dict[Point, str], allow_loop: bool = False) -> list[str]:
     faces_right = ["-", "F", "L"]
     faces_up = ["|", "L", "J"]
     faces_left = ["-", "J", "7"]
     faces_down = ["|", "7", "F"]
 
-    # TODO: Reduce search space by finding heuristic that avoids closed sub-circuits
-
     values = []
-    right, up, left, down = (traces.get(n, "#") for n in get_neighbours(p))
+    (
+        (right, p_right),
+        (up, p_up),
+        (left, p_left),
+        (down, p_down),
+    ) = ((traces.get(n, "#"), n) for n in get_neighbours(p))
 
     if all(
         [
@@ -62,6 +65,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left in (faces_right + ["."]),
             down not in faces_up,
         ]
+    ) and (
+        allow_loop or not (
+            (right != ".") and (left != ".") and (p_right in find_circuit(p_left, traces))
+        )
     ):
         values.append("-")
     if all(
@@ -71,6 +78,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left not in faces_right,
             down in (faces_up + ["."]),
         ]
+    ) and (
+        allow_loop or not (
+        (up != ".") and (down != ".") and (p_up in find_circuit(p_down, traces))
+        )
     ):
         values.append("|")
     if all(
@@ -80,6 +91,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left not in faces_right,
             down in (faces_up + ["."]),
         ]
+    ) and (
+        allow_loop or not (
+        (right != ".") and (down != ".") and (p_right in find_circuit(p_down, traces))
+        )
     ):
         values.append("F")
     if all(
@@ -89,6 +104,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left not in faces_right,
             down not in faces_up,
         ]
+    ) and (
+        allow_loop or not (
+        (right != ".") and (up != ".") and (p_right in find_circuit(p_up, traces))
+        )
     ):
         values.append("L")
     if all(
@@ -98,6 +117,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left in (faces_right + ["."]),
             down not in faces_up,
         ]
+    ) and (
+        allow_loop or not (
+        (up != ".") and (left != ".") and (p_up in find_circuit(p_left, traces))
+        )
     ):
         values.append("J")
     if all(
@@ -107,6 +130,10 @@ def possible_values(p: Point, traces: dict[Point, str]) -> list[str]:
             left in (faces_right + ["."]),
             down in (faces_up + ["."]),
         ]
+    ) and (
+        allow_loop or not (
+        (left != ".") and (down != ".") and (p_left in find_circuit(p_down, traces))
+        )
     ):
         values.append("7")
 
@@ -133,22 +160,51 @@ def try_fill(traces: dict[Point, str]) -> dict[Point, str]:
     empty = sorted(
         [p for p, c in traces.items() if c == "."],
         key=lambda p: len(possible_values(p, traces)),
-        reverse=True,
+        reverse=False,
     )
     if not empty:
         return traces
 
-    if not possible_values(empty[0], traces):
+    if not possible_values(empty[0], traces, allow_loop=(len(empty)==1)):
         return {}
 
     p = empty[0]
-    for v in possible_values(p, traces):
+    for v in possible_values(p, traces, allow_loop=(len(empty)==1)):
         traces_next = {k: v for k, v in traces.items()}
         traces_next[p] = v
         if x := try_fill(traces_next):
             return x
 
     return {}
+
+def find_circuit(p: Point, traces: dict[Point, str]) -> set[Point]:
+    faces_right = ["-", "F", "L"]
+    faces_up = ["|", "L", "J"]
+    faces_left = ["-", "J", "7"]
+    faces_down = ["|", "7", "F"]
+    if p not in traces:
+        return set()
+    queue = []
+    seen = set()
+    queue.append(p)
+    while queue:
+        curr = queue.pop()
+        seen.add(curr)
+        c = traces[curr]
+        if c in faces_right:
+            if ((n := curr + (1, 0)) not in seen):
+                queue.append(n)
+        if c in faces_up:
+            if ((n := curr + (0, -1)) not in seen):
+                queue.append(n)
+        if c in faces_left:
+            if ((n := curr + (-1, 0)) not in seen):
+                queue.append(n)
+        if c in faces_down:
+            if ((n := curr + (0, 1)) not in seen):
+                queue.append(n)
+    return seen
+
 
 
 def print_traces(traces: dict[Point, str]) -> None:
